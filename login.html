@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediCore HMS — Login</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="login-page">
+
+    <!-- Hero Side -->
+    <div class="login-hero">
+      <div class="hero-logo">
+        <div class="hero-logo-icon">🏥</div>
+        <div class="hero-logo-text">
+          MediCore HMS
+          <span>Hospital Management System</span>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <h1>Smarter Care,<br><em>Seamless</em><br>Operations.</h1>
+        <p>A comprehensive platform designed for modern hospitals — manage patients, appointments, labs, billing, and inventory from a single unified system.</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>4</strong>
+            <span>User Roles</span>
+          </div>
+          <div class="hero-stat">
+            <strong>8+</strong>
+            <span>Modules</span>
+          </div>
+          <div class="hero-stat">
+            <strong>100%</strong>
+            <span>Secure</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-features">
+          <div class="hero-feature"><span class="hero-feature-dot"></span> Role-based access control (Admin, Doctor, Receptionist, Lab Tech)</div>
+          <div class="hero-feature"><span class="hero-feature-dot"></span> Real-time appointment scheduling with conflict prevention</div>
+          <div class="hero-feature"><span class="hero-feature-dot"></span> Automated billing and inventory management</div>
+          <div class="hero-feature"><span class="hero-feature-dot"></span> Lab test tracking with result reporting</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Side -->
+    <div class="login-form-side">
+      <div class="login-card">
+        <div class="login-card-header">
+          <h2>Welcome back</h2>
+          <p>Sign in to your MediCore account to continue</p>
+        </div>
+
+        <div id="loginError" style="display:none; padding:12px 14px; background:var(--red-100); color:var(--red-600); border-radius:var(--radius-sm); font-size:.85rem; margin-bottom:18px; border:1px solid rgba(220,38,38,.2);">
+          <i class="fas fa-exclamation-circle" style="margin-right:6px;"></i>
+          <span id="loginErrorMsg">Invalid credentials. Please try again.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <div class="form-input-wrap">
+            <span class="form-input-icon"><i class="fas fa-user-shield"></i></span>
+            <select class="form-select" id="loginRole" onchange="fillDemo()">
+              <option value="">— Select your role —</option>
+              <option value="admin">Administrator</option>
+              <option value="doctor">Doctor</option>
+              <option value="receptionist">Receptionist</option>
+              <option value="labtech">Lab Technician</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username / Email</label>
+          <div class="form-input-wrap">
+            <span class="form-input-icon"><i class="fas fa-envelope"></i></span>
+            <input type="text" class="form-input" id="loginUser" placeholder="Enter your username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-wrap">
+            <span class="form-input-icon"><i class="fas fa-lock"></i></span>
+            <input type="password" class="form-input" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') doLogin()">
+            <span id="togglePass" onclick="togglePassword()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--navy-400);font-size:.9rem;">
+              <i class="fas fa-eye"></i>
+            </span>
+          </div>
+        </div>
+
+        <button class="btn-login" onclick="doLogin()">
+          <i class="fas fa-arrow-right-to-bracket" style="margin-right:6px;"></i>
+          Sign In Securely
+        </button>
+
+        <div class="login-demo-creds">
+          <h4><i class="fas fa-flask" style="margin-right:5px;"></i> Demo Credentials</h4>
+          <div class="demo-cred-list">
+            <div class="demo-cred">
+              <span>🛡️ Admin</span>
+              <code onclick="setDemo('admin','admin@medicore.com','Admin@123')">admin / Admin@123</code>
+            </div>
+            <div class="demo-cred">
+              <span>🩺 Doctor</span>
+              <code onclick="setDemo('doctor','doctor@medicore.com','Doctor@123')">doctor / Doctor@123</code>
+            </div>
+            <div class="demo-cred">
+              <span>🗂️ Receptionist</span>
+              <code onclick="setDemo('receptionist','recept@medicore.com','Recept@123')">recept / Recept@123</code>
+            </div>
+            <div class="demo-cred">
+              <span>🔬 Lab Tech</span>
+              <code onclick="setDemo('labtech','lab@medicore.com','Lab@123')">lab / Lab@123</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CREDENTIALS = {
+      admin:         { user: 'admin@medicore.com',  pass: 'Admin@123',  name: 'Dr. Sarah Admin',     role: 'Administrator' },
+      doctor:        { user: 'doctor@medicore.com', pass: 'Doctor@123', name: 'Dr. James Odhiambo',  role: 'Doctor' },
+      receptionist:  { user: 'recept@medicore.com', pass: 'Recept@123', name: 'Jane Wanjiku',         role: 'Receptionist' },
+      labtech:       { user: 'lab@medicore.com',     pass: 'Lab@123',    name: 'Peter Mwangi',         role: 'Lab Technician' },
+    };
+
+    function fillDemo() {
+      const role = document.getElementById('loginRole').value;
+      if (role && CREDENTIALS[role]) {
+        document.getElementById('loginUser').value = CREDENTIALS[role].user;
+        document.getElementById('loginPass').value = CREDENTIALS[role].pass;
+      }
+    }
+
+    function setDemo(role, user, pass) {
+      document.getElementById('loginRole').value = role;
+      document.getElementById('loginUser').value = user;
+      document.getElementById('loginPass').value = pass;
+    }
+
+    function togglePassword() {
+      const p = document.getElementById('loginPass');
+      const ic = document.getElementById('togglePass').querySelector('i');
+      if (p.type === 'password') { p.type = 'text'; ic.className = 'fas fa-eye-slash'; }
+      else { p.type = 'password'; ic.className = 'fas fa-eye'; }
+    }
+
+    function doLogin() {
+      const role = document.getElementById('loginRole').value;
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const errEl = document.getElementById('loginError');
+      const errMsg = document.getElementById('loginErrorMsg');
+
+      if (!role) { errMsg.textContent = 'Please select your role.'; errEl.style.display='block'; return; }
+      if (!user || !pass) { errMsg.textContent = 'Please enter your credentials.'; errEl.style.display='block'; return; }
+
+      const cred = CREDENTIALS[role];
+      if (!cred || cred.user !== user || cred.pass !== pass) {
+        errMsg.textContent = 'Invalid credentials. Please check your username and password.';
+        errEl.style.display = 'block';
+        document.getElementById('loginPass').value = '';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      // Save session
+      sessionStorage.setItem('hms_user', JSON.stringify({ role, name: cred.name, roleName: cred.role, email: user }));
+      // Redirect
+      window.location.href = 'app.html';
+    }
+  </script>
+</body>
+</html>
